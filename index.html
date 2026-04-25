@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Radhika's Bday 🎂</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  text-align: center;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  color: white;
+}
+
+/* Screens */
+.screen { display: none; padding: 50px; }
+.active { display: block; }
+
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  width: 200px;
+  height: 100%;
+  background: #ff4da6;
+  padding-top: 20px;
+}
+.sidebar a {
+  display: block;
+  margin: 15px;
+  color: white;
+  cursor: pointer;
+}
+
+.content {
+  margin-left: 200px;
+  padding: 20px;
+}
+
+section { display: none; }
+section.active { display: block; }
+
+/* 💖 HEART */
+.heart {
+  width: 500px;
+  height: 500px;
+  margin: 40px auto;
+  cursor: pointer;
+  animation: fadeHeart 7s infinite;
+}
+
+@keyframes fadeHeart {
+  0% { opacity: 0; transform: scale(0.85); }
+  20% { opacity: 1; transform: scale(1); }
+  60% { opacity: 1; }
+  80% { opacity: 0; }
+  100% { opacity: 0; transform: scale(0.85); }
+}
+
+.heart img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  -webkit-mask: url(#heartMask);
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+
+  mask: url(#heartMask);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+/* Gallery */
+.gallery {
+  display: none;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+.gallery img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+/* Videos */
+.video-area {
+  position: relative;
+  height: 300px;
+}
+.floatVid {
+  width: 120px;
+  position: absolute;
+  cursor: pointer;
+}
+.floatVid:nth-child(1){ top:20px; left:20px;}
+.floatVid:nth-child(2){ top:150px; left:200px;}
+.floatVid:nth-child(3){ top:80px; left:100px;}
+
+button {
+  padding:10px 20px;
+  border:none;
+  background:#ff4da6;
+  color:white;
+}
+input {
+  padding:10px;
+  border:none;
+  border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SVG HEART MASK -->
+<svg width="0" height="0">
+  <defs>
+    <mask id="heartMask">
+      <rect width="100%" height="100%" fill="black"/>
+      <path fill="white"
+        d="M210 370 
+           C 40 250, 40 100, 210 170 
+           C 380 100, 380 250, 210 370 Z"/>
+    </mask>
+  </defs>
+</svg>
+
+<!-- LOCK -->
+<div id="lock" class="screen active">
+  <h2>Enter Secret Code 🎁</h2>
+  <input type="password" id="code">
+  <br><br>
+  <button onclick="unlock()">Unlock</button>
+  <p id="error"></p>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="countdown" class="screen">
+  <h1>⏳ Countdown</h1>
+  <h2 id="timer"></h2>
+</div>
+
+<!-- MAIN -->
+<div id="app" class="screen">
+
+<div class="sidebar">
+  <h3>💖 Radhika</h3>
+  <a onclick="show('home')">Home</a>
+  <a onclick="show('memories')">Memories</a>
+  <a onclick="show('videos')">Videos</a>
+  <a onclick="show('letters')">Letter</a>
+</div>
+
+<div class="content">
+
+<section id="home" class="active">
+  <h1>Happy Birthday 🎉</h1>
+<br><br><h2>D.O.B:</h2>
+<h3>29/04/2008</h3>
+<br><h2>Naam:</h2>
+<h3>My cutiepie </h3>
+<br><h2 style="color: black"> AUR NHI PATA KYA LIKHU</h2>
+</section>
+
+<!-- 💖 MEMORIES -->
+<section id="memories">
+
+<audio id="memoryMusic" loop>
+  <source src="music.mp3" type="audio/mp3">
+</audio>
+
+<div class="heart" id="heartBox">
+  <img id="mainImage" src="https://i.postimg.cc/L57Q9vG6/img1.jpg">
+</div>
+
+<div id="gallery" class="gallery"></div>
+
+</section>
+
+<!-- 🎥 VIDEOS -->
+<section id="videos">
+  <div class="video-area">
+    <video class="floatVid" src="v1.mp4"></video>
+    <video class="floatVid" src="v2.mp4"></video>
+    <video class="floatVid" src="v3.mp4"></video>
+  </div>
+  <video id="mainVideo" controls style="display:none;"></video>
+</section>
+
+<!-- 💌 LETTER -->
+<section id="letters">
+  <h2>💌 Letter</h2>
+  <p id="text"></p>
+</section>
+
+</div>
+</div>
+
+<script>
+// CONFIG
+const SECRET_CODE="radhika29";
+const birthday=new Date("April 29, 2026 00:00:00").getTime();
+
+// BYPASS
+let seq=["r","u","k"],input=[];
+document.addEventListener("keydown",e=>{
+  input.push(e.key.toLowerCase());
+  if(input.length>seq.length) input.shift();
+  if(JSON.stringify(input)===JSON.stringify(seq)){
+    switchScreen("app");
+  }
+});
+
+// LOCK
+function unlock(){
+  if(code.value===SECRET_CODE){
+    switchScreen("countdown");
+    startCountdown();
+  } else {
+    error.innerText="Wrong code";
+  }
+}
+
+// SWITCH
+function switchScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// COUNTDOWN
+function startCountdown(){
+  let t=setInterval(()=>{
+    let diff=birthday-new Date().getTime();
+    if(diff<=0){
+      clearInterval(t);
+      switchScreen("app");
+      return;
+    }
+    let d=Math.floor(diff/(1000*60*60*24));
+    let h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    let m=Math.floor((diff%(1000*60*60))/(1000*60));
+    let s=Math.floor((diff%(1000*60))/1000);
+    timer.innerText=`${d}d ${h}h ${m}m ${s}s`;
+  },1000);
+}
+
+// NAV + MUSIC
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+
+  let music=document.getElementById("memoryMusic");
+
+  if(id==="memories"){
+    music.play().catch(()=>{});
+  } else {
+    music.pause();
+    music.currentTime=0;
+  }
+
+  if(id==="letters") startTyping();
+}
+
+// IMAGES (ONLY EDIT HERE)
+let images=[
+  "https://i.postimg.cc/L57Q9vG6/img1.jpg",
+  "https://i.postimg.cc/V6kKX38s/img2.jpg",
+  "https://i.postimg.cc/SjFL1PwC/img3.jpg",
+  "https://i.postimg.cc/13KT60Fs/img4.jpg",
+  "https://i.postimg.cc/KcgHQhTK/img5.jpg",
+  "https://i.postimg.cc/Dw5jm29c/img6.webp",
+  "https://i.postimg.cc/rp39tzQY/img8.jpg",
+  "https://i.postimg.cc/7PgNfH7s/img9.jpg",
+  "https://i.postimg.cc/TPzr3FPX/img10.jpg",
+  "https://i.postimg.cc/gJy6k05z/img11.jpg",
+  "https://i.postimg.cc/CLckqzKs/img12.jpg",
+  "https://i.postimg.cc/9FQqCCBy/img13.jpg",
+  "https://i.postimg.cc/HxtV1hc3/img14.jpg",
+  "https://i.postimg.cc/hv767HLd/img15.jpg",
+  "https://i.postimg.cc/x1YjnRQ7/img16.jpg",
+  "https://i.postimg.cc/zBL802wD/img17.jpg",
+  "https://i.postimg.cc/bYtqnMN3/img18.jpg"
+]
+
+// GALLERY CLICK
+const heart=document.getElementById("heartBox");
+const gallery=document.getElementById("gallery");
+
+heart.addEventListener("click",()=>{
+  if(gallery.style.display==="grid"){
+    gallery.style.display="none";
+    return;
+  }
+
+  gallery.style.display="grid";
+  gallery.innerHTML="";
+
+  images.forEach(i=>{
+    gallery.innerHTML+=`<img src="${i}">`;
+  });
+});
+
+// VIDEO
+document.querySelectorAll(".floatVid").forEach(v=>{
+  v.onclick=()=>{
+    mainVideo.src=v.src;
+    mainVideo.style.display="block";
+  }
+});
+
+// LETTER
+let textData="Dear Radhika/My fav sis❤️ Happy Birthday 🎂 again, dekh uk mujhe para likhna nhi ata isiliye probably tumo ye phle wale se same lagge but then also lets try we met too randomly in an aniversarry not even shadi mai we met at an anniversary usse ohle humlog ek durse ko jante bhi nhi but 1yr mai hee humlog ek dusre see kuch jaida he actually fullly close hogye hai jitna ke aur kise se nhi hai and thats shocking isiliye humare parents bhi shock mai rehte ke 3din mai kasie but how we tell them humme bhi hi pata thats an destiny and yehi desting abb life ka part nhi, life hee baan chuki hai hum dono ke❤️💋😭.And ye kitna alag tha mere liye mai life mai 1st time kise ko yaad krke rooya and mere life ka 1st trauma bhi tum dee its what too say for me😊🤗 but fr now u r my life. ik ye tumhara birthday hai but mai ek wish mangna chaunga plzz kabhi mujhe chorna mtt and hamesha mujhe asie hee treat krna😭. you are my everything my didi who teaches me to be a green flag, my choti bhen jo mujhse hamesha daat sunti hai. me mummy likee every best thingg.. kehna aur chata hu but type krke hatt dukh gaya and sare emotions likh ke bolna not possible.. so thats it, and happy bday again❤️❤️❤️💋💋💋";
+let i=0;
+
+function startTyping(){
+  let el=document.getElementById("text"); 
+
+  el.innerHTML="";
+  i=0;
+
+  (function type(){
+    if(i<textData.length){
+      el.innerHTML+=textData[i++];
+      setTimeout(type,40);
+    }
+  })();
+}
+</script>
+
+</body>
+</html>
